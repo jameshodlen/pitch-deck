@@ -1,0 +1,637 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  ArrowRight, ArrowLeft, Globe, Lock, Activity, 
+  TrendingDown, AlertTriangle, CheckCircle, BarChart3,
+  Server, Shield, Cpu, ExternalLink, Map, Layers
+} from 'lucide-react';
+
+// --- Data & Content ---
+
+const SLIDES = [
+  {
+    id: 1,
+    type: 'title',
+    title: "EcoAsset Lab",
+    subtitle: "Enforceable Green Lending Infrastructure",
+    footer: "LMA Edge Hackathon 2026",
+    notes: "Open with confidence: 'EcoAsset Lab provides the verification infrastructure that makes green loans enforceable at scale.' Don't linger — move to problem quickly."
+  },
+  {
+    id: 2,
+    type: 'problem',
+    title: "The Problem",
+    headline: "$1.5 TRILLION+",
+    subhead: "Sustainability-Linked Loan Market",
+    accentText: "Verification Method: SELF-REPORTED KPIs",
+    impact: "\"Trust me\" ≠ Enforceable",
+    notes: "'Sustainability-linked loans are a multi-trillion dollar market. But here's the problem: verification is almost entirely self-reported.' 'Borrowers report their own environmental performance. Lenders have no independent way to verify.' 'That's not enforcement. That's hope.'"
+  },
+  {
+    id: 3,
+    type: 'consequence',
+    title: "The Consequence",
+    cards: [
+      { title: "UNPRICED RISK", desc: "Lenders can't quantify exposure", icon: AlertTriangle },
+      { title: "WIDER SPREADS", desc: "Uncertainty = higher cost", icon: TrendingDown },
+      { title: "MISSED DEALS", desc: "Conservative caps or no approval", icon: Lock }
+    ],
+    footer: "Capital that wants to flow green stays cautious.",
+    notes: "'When you can't verify performance, you can't price the risk.' 'That uncertainty shows up three ways: lenders carry risk they can't quantify, spreads widen to compensate, and deals that should close don't.' 'There's massive capital waiting to deploy into green lending. It's cautious because it can't trust the data.'"
+  },
+  {
+    id: 4,
+    type: 'solution',
+    title: "The Solution",
+    headline: "EcoAsset Lab",
+    desc: "Satellite-verified environmental outcomes contractually linked to loan covenants.",
+    tagline: "Verification lenders can enforce.",
+    notes: "'EcoAsset Lab solves this with infrastructure that connects verified environmental data directly to loan mechanics.' 'We use satellite imagery and dMRV systems to independently verify performance.' 'Those verified outcomes become contractually enforceable covenants.' 'Not self-reported. Not annual audits. Continuous, auditable verification.'"
+  },
+  {
+    id: 5,
+    type: 'diagram',
+    title: "How It Works",
+    subtitle: "The Integrated Stack",
+    steps: [
+      { title: "INTELLIGENCE", subtitle: "LAYER", items: ["Sentinel-2", "LiDAR", "IoT sensors"], action: "VERIFY", icon: Globe },
+      { title: "DIGITAL", subtitle: "RAILS", items: ["Immutable audit logs", "Crypto hashes", "Smart Contracts"], action: "RECORD", icon: Server },
+      { title: "FINANCIAL", subtitle: "TOOLKIT", items: ["Risk models", "Pricing engine", "Covenant mgmt"], action: "ENFORCE", icon: Shield }
+    ],
+    notes: "'Three integrated layers.' 'Intelligence Layer: We ingest satellite imagery, LiDAR data, and ground sensors to verify environmental outcomes.' 'Digital Rails: Every verification event is logged with cryptographic audit trail.' 'Financial Toolkit: We translate verified performance into loan pricing and risk assessment.'"
+  },
+  {
+    id: 6,
+    type: 'grid',
+    title: "Production Tools",
+    items: [
+      { title: "Green Loan Structuring Assistant", desc: "Design performance-linked covenants with dMRV integration" },
+      { title: "Covenant Verification Dashboard", desc: "Monitor environmental performance against contractual thresholds" },
+      { title: "Loan Risk & Pricing Simulator", desc: "Model how verified performance affects loan economics" },
+      { title: "AI Risk Intelligence", desc: "Gemini-powered analysis of covenant risks and recommended actions" }
+    ],
+    footer: "All tools integrated. All data flows connected.",
+    notes: "'We've built four production tools.' 'Structuring Assistant guides lenders.' 'Covenant Dashboard for real-time monitoring.' 'Risk Simulator models economic impact.' 'AI Intelligence summarizes risks using Gemini.' 'These aren't mockups. They're production code, running now.'"
+  },
+  {
+    id: 7,
+    type: 'poc',
+    title: "Proof of Concept",
+    subtitle: "Minnesota School Trust Lands",
+    stats: [
+      { label: "Total Land", value: "2.5M ACRES" },
+      { label: "Authority", value: "MN DNR" },
+      { label: "Frequency", value: "WEEKLY" },
+      { label: "Active Covenants", value: "4" }
+    ],
+    highlight: "96.2% Current Forest Cover",
+    notes: "'We're not just showing concepts. We have a real proof of concept.' 'Minnesota School Trust Lands: 2.5 million acres.' 'Perfect test case: large scale, unified authority.' 'Running weekly verification across the portfolio.'"
+  },
+  {
+    id: 8,
+    type: 'chart',
+    title: "The Value: Early Warning",
+    metric: "Forest Cover Density",
+    status: "WATCH",
+    current: "94.8%",
+    threshold: "≥ 95.0%",
+    trend: "Declining",
+    chartType: "downward",
+    quote: "The system detected trajectory before breach. Lenders have time to engage borrowers.",
+    notes: "'Here's where the value becomes concrete.' 'Our Minnesota pilot is currently showing Forest Cover in Watch status.' 'It's still compliant, but trending down.' 'The system caught this trajectory early. Lenders have time to engage before it becomes a breach.'"
+  },
+  {
+    id: 9,
+    type: 'comparison',
+    title: "The Pricing Impact",
+    left: { title: "Unverified Baseline", rate: "6.75%", features: ["Self-reported KPIs", "Annual audits", "No early warning"] },
+    right: { title: "EcoAsset Verified", rate: "4.85%", features: ["dMRV + Insurance", "Weekly verification", "Full audit trail"] },
+    calculation: "$150M LOAN × 10 YEARS × 190 BPS REDUCTION = $9.7M SAVINGS",
+    notes: "'Let me show you the economic case.' 'With EcoAsset verification, rate drops from 6.75% to 4.85%.' 'That's a 190 basis point reduction.' 'Over the life of a $150M loan, that is nearly $10 million in interest savings.'"
+  },
+  {
+    id: 10,
+    type: 'timeline',
+    title: "Market Timing",
+    subtitle: "Regulatory Tailwinds",
+    events: [
+      { year: "2024", label: "ISSB S1/S2 Adopted" },
+      { year: "2025", label: "EU CSRD Phase-In" },
+      { year: "2026", label: "CBAM Definitive" },
+      { year: "2027", label: "Global Adoption" }
+    ],
+    implication: "Verification shifts from voluntary to mandatory.",
+    notes: "'The timing is now.' 'ISSB disclosures rolling out.' 'EU CSRD phasing in.' 'CBAM definitive in 2026.' 'Self-reporting is no longer sufficient. Regulators and investors are demanding verified data.'"
+  },
+  {
+    id: 11,
+    type: 'ask',
+    title: "Seeking Lending Partners",
+    targets: [
+      "Development finance institutions",
+      "Commercial banks with green lending desks",
+      "Impact-focused credit funds",
+      "Insurance partners for parametric products"
+    ],
+    timeline: "90-day pilot design → 6-month verification trial",
+    notes: "'We're seeking lending partners for pilot programs.' 'Ideal partners: DFIs, commercial banks, impact funds.' 'We work together to design the covenant framework and structure a loan that demonstrates pricing impact.' 'Not asking for capital. Asking for deals to verify.'"
+  },
+  {
+    id: 12,
+    type: 'close',
+    title: "EcoAsset Lab",
+    subtitle: "Enforceable Green Lending Infrastructure",
+    stats: ["4 Production Tools", "Minnesota Pilot Live", "Seeking Lending Partners"],
+    contact: "info@ecoassetlab.org",
+    location: "Madison, Wisconsin",
+    notes: "'EcoAsset Lab. Infrastructure for enforceable, high-integrity green lending.' 'Four production tools. A live pilot in Minnesota. Ready for partnership.' 'Thank you.'"
+  }
+];
+
+// --- Components ---
+
+const Logo = () => (
+  <div className="flex items-center gap-2 mb-6">
+    <div className="w-10 h-10 bg-emerald-500 rounded-lg flex items-center justify-center">
+      <Globe className="text-slate-900 w-6 h-6" />
+    </div>
+    <span className="text-xl font-bold tracking-tight text-white">EcoAsset Lab</span>
+  </div>
+);
+
+const SlideLayout = ({ children, className = "" }) => (
+  <div className={`w-full h-full p-12 flex flex-col relative overflow-hidden bg-slate-900 text-slate-50 ${className}`}>
+    <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-500 via-teal-500 to-blue-500 opacity-80" />
+    {/* Subtle Background Texture */}
+    <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-10 pointer-events-none" />
+    <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="absolute top-1/4 -left-24 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+    
+    <div className="relative z-10 flex-1 flex flex-col">
+      {children}
+    </div>
+  </div>
+);
+
+// --- Slide Renderers ---
+
+const TitleSlide = ({ slide }) => (
+  <SlideLayout className="justify-center items-center text-center">
+    <div className="mb-8">
+      <div className="w-24 h-24 mx-auto bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center shadow-2xl shadow-emerald-900/50 mb-6">
+        <Globe className="text-white w-14 h-14" />
+      </div>
+      <h1 className="text-6xl font-extrabold tracking-tight mb-4 text-white">{slide.title}</h1>
+      <h2 className="text-3xl text-emerald-400 font-light">{slide.subtitle}</h2>
+    </div>
+    <div className="mt-12 py-2 px-6 border border-slate-700 rounded-full bg-slate-800/50 backdrop-blur-sm">
+      <p className="text-slate-400 font-mono text-sm tracking-widest uppercase">{slide.footer}</p>
+    </div>
+  </SlideLayout>
+);
+
+const ProblemSlide = ({ slide }) => (
+  <SlideLayout>
+    <Logo />
+    <div className="flex-1 flex flex-col justify-center items-center text-center">
+      <h2 className="text-slate-400 text-xl font-semibold tracking-wider uppercase mb-8">{slide.title}</h2>
+      <div className="text-8xl font-black text-white mb-2">{slide.headline}</div>
+      <div className="text-2xl text-slate-300 mb-16">{slide.subhead}</div>
+      
+      <div className="w-full max-w-3xl border-t border-slate-700 my-8"></div>
+      
+      <div className="bg-slate-800/50 p-8 rounded-xl border border-red-500/30 w-full max-w-2xl backdrop-blur-sm">
+        <p className="text-red-400 font-mono text-lg mb-2">{slide.accentText}</p>
+        <p className="text-3xl font-bold text-white">{slide.impact}</p>
+      </div>
+    </div>
+  </SlideLayout>
+);
+
+const ConsequenceSlide = ({ slide }) => (
+  <SlideLayout>
+    <Logo />
+    <div className="flex-1 flex flex-col">
+      <h2 className="text-4xl font-bold mb-16">{slide.title}</h2>
+      
+      <div className="grid grid-cols-3 gap-8 flex-1">
+        {slide.cards.map((card, idx) => (
+          <div key={idx} className="bg-slate-800/50 border border-slate-700 p-8 rounded-xl flex flex-col items-center justify-center text-center hover:border-emerald-500/50 transition-colors">
+            <div className="w-16 h-16 bg-slate-700/50 rounded-full flex items-center justify-center mb-6 text-emerald-400">
+              <card.icon size={32} />
+            </div>
+            <h3 className="text-xl font-bold mb-4 text-white">{card.title}</h3>
+            <p className="text-slate-400 leading-relaxed">{card.desc}</p>
+          </div>
+        ))}
+      </div>
+      
+      <div className="mt-12 text-center">
+        <p className="text-2xl font-light text-emerald-100 italic">"{slide.footer}"</p>
+      </div>
+    </div>
+  </SlideLayout>
+);
+
+const SolutionSlide = ({ slide }) => (
+  <SlideLayout className="justify-center text-center">
+    <div className="max-w-4xl mx-auto">
+      <div className="w-20 h-20 mx-auto bg-emerald-500 rounded-xl flex items-center justify-center mb-8 shadow-lg shadow-emerald-500/20">
+        <Globe className="text-slate-900 w-10 h-10" />
+      </div>
+      <h1 className="text-5xl font-bold mb-8">{slide.headline}</h1>
+      <p className="text-3xl leading-relaxed text-slate-300 mb-12">{slide.desc}</p>
+      <div className="inline-block bg-emerald-900/30 border border-emerald-500/50 px-8 py-4 rounded-lg">
+        <p className="text-2xl font-semibold text-emerald-400">{slide.tagline}</p>
+      </div>
+    </div>
+  </SlideLayout>
+);
+
+const DiagramSlide = ({ slide }) => (
+  <SlideLayout>
+    <Logo />
+    <div className="flex flex-col h-full">
+      <div className="mb-12">
+        <h2 className="text-4xl font-bold">{slide.title}</h2>
+        <p className="text-slate-400 text-xl">{slide.subtitle}</p>
+      </div>
+      
+      <div className="flex-1 grid grid-cols-3 gap-6 items-center">
+        {slide.steps.map((step, idx) => (
+          <div key={idx} className="relative h-full">
+            <div className="h-full bg-slate-800/40 border border-slate-700 rounded-2xl p-6 flex flex-col">
+              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-700">
+                <step.icon className="text-emerald-400" size={24} />
+                <div>
+                  <div className="font-bold text-lg leading-tight">{step.title}</div>
+                  <div className="text-xs text-slate-500 font-mono">{step.subtitle}</div>
+                </div>
+              </div>
+              
+              <ul className="space-y-3 flex-1">
+                {step.items.map((item, i) => (
+                  <li key={i} className="text-slate-300 text-sm flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full"/> {item}
+                  </li>
+                ))}
+              </ul>
+              
+              <div className="mt-6 pt-4 border-t border-slate-700 text-center">
+                <span className="font-mono text-emerald-400 font-bold tracking-widest">{step.action}</span>
+              </div>
+            </div>
+            {/* Arrow */}
+            {idx < 2 && (
+              <div className="absolute top-1/2 -right-3 transform -translate-y-1/2 translate-x-1/2 z-10">
+                <ArrowRight className="text-slate-600" size={24} />
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  </SlideLayout>
+);
+
+const GridSlide = ({ slide }) => (
+  <SlideLayout>
+    <Logo />
+    <div className="flex flex-col h-full">
+      <h2 className="text-4xl font-bold mb-10">{slide.title}</h2>
+      
+      <div className="grid grid-cols-2 gap-6 flex-1">
+        {slide.items.map((item, idx) => (
+          <div key={idx} className="bg-slate-800 p-6 rounded-xl border-l-4 border-emerald-500 shadow-lg flex flex-col justify-center">
+            <h3 className="text-xl font-bold mb-3 text-white">{item.title}</h3>
+            <p className="text-slate-400">{item.desc}</p>
+          </div>
+        ))}
+      </div>
+      
+      <div className="mt-8 text-center border-t border-slate-800 pt-6">
+        <p className="text-emerald-400 font-mono">{slide.footer}</p>
+      </div>
+    </div>
+  </SlideLayout>
+);
+
+const POCSlide = ({ slide }) => (
+  <SlideLayout>
+    <div className="flex justify-between items-start mb-8">
+      <div>
+        <Logo />
+        <h2 className="text-4xl font-bold mt-4">{slide.title}</h2>
+        <p className="text-2xl text-slate-400">{slide.subtitle}</p>
+      </div>
+      <div className="bg-emerald-500/10 border border-emerald-500/50 px-4 py-1 rounded text-emerald-400 font-mono text-sm animate-pulse">
+        ● LIVE SYSTEM
+      </div>
+    </div>
+
+    <div className="flex-1 flex gap-12">
+      {/* Abstract Map Visualization */}
+      <div className="w-1/2 bg-slate-800/50 rounded-2xl border border-slate-700 relative overflow-hidden flex items-center justify-center p-8">
+         <svg viewBox="0 0 200 240" className="w-full h-full text-slate-700 fill-current drop-shadow-xl">
+            {/* Simplified MN shape */}
+            <path d="M 40 10 L 160 10 L 180 60 L 190 120 L 160 230 L 20 230 L 10 100 Z" />
+         </svg>
+         <div className="absolute inset-0 flex items-center justify-center">
+            <div className="bg-slate-900/80 backdrop-blur px-6 py-4 rounded-xl border border-slate-600 text-center">
+               <div className="text-emerald-400 font-bold text-lg mb-1">{slide.highlight}</div>
+               <div className="text-xs text-slate-400 uppercase tracking-widest">Verified This Week</div>
+            </div>
+         </div>
+         {/* Map markers */}
+         <div className="absolute top-1/4 left-1/3 w-3 h-3 bg-emerald-400 rounded-full animate-ping" />
+         <div className="absolute top-1/2 right-1/3 w-3 h-3 bg-emerald-400 rounded-full animate-ping delay-75" />
+         <div className="absolute bottom-1/3 left-1/2 w-3 h-3 bg-emerald-400 rounded-full animate-ping delay-150" />
+      </div>
+
+      <div className="w-1/2 grid grid-cols-2 gap-4 content-center">
+        {slide.stats.map((stat, idx) => (
+          <div key={idx} className="bg-slate-800 p-6 rounded-xl border-t border-slate-700">
+             <div className="text-slate-400 text-sm font-mono uppercase mb-2">{stat.label}</div>
+             <div className="text-3xl font-bold text-white">{stat.value}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </SlideLayout>
+);
+
+const ChartSlide = ({ slide }) => (
+  <SlideLayout>
+    <Logo />
+    <div className="flex-1 flex flex-col">
+      <div className="flex justify-between items-end mb-8">
+        <div>
+          <h2 className="text-4xl font-bold mb-2">{slide.title}</h2>
+          <p className="text-xl text-slate-400">{slide.metric}</p>
+        </div>
+        <div className="flex items-center gap-3 bg-amber-500/20 border border-amber-500/50 px-6 py-3 rounded-lg">
+          <AlertTriangle className="text-amber-500" />
+          <div className="text-amber-500 font-bold tracking-wider">STATUS: {slide.status}</div>
+        </div>
+      </div>
+
+      <div className="flex gap-8 mb-8">
+         <div className="bg-slate-800 p-6 rounded-xl flex-1 text-center border border-slate-700">
+            <div className="text-sm text-slate-400 mb-1">Current</div>
+            <div className="text-4xl font-bold text-white">{slide.current}</div>
+         </div>
+         <div className="bg-slate-800 p-6 rounded-xl flex-1 text-center border border-slate-700">
+            <div className="text-sm text-slate-400 mb-1">Threshold</div>
+            <div className="text-4xl font-bold text-slate-300">{slide.threshold}</div>
+         </div>
+         <div className="bg-slate-800 p-6 rounded-xl flex-1 text-center border border-slate-700">
+            <div className="text-sm text-slate-400 mb-1">Trend</div>
+            <div className="text-4xl font-bold text-red-400 flex items-center justify-center gap-2">
+               {slide.trend} <TrendingDown size={32} />
+            </div>
+         </div>
+      </div>
+
+      <div className="flex-1 bg-slate-800/30 rounded-xl border border-slate-700 p-6 relative flex items-end pb-12 px-12">
+         {/* Simple CSS Chart */}
+         <div className="w-full h-full relative border-l border-b border-slate-600">
+            {/* Threshold Line */}
+            <div className="absolute top-[20%] left-0 w-full h-0.5 bg-red-500/50 border-t border-dashed border-red-500">
+               <span className="absolute right-0 -top-6 text-red-400 text-xs">Threshold (95.0%)</span>
+            </div>
+            {/* Trend Line (SVG) */}
+            <svg className="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none">
+               <path 
+                  d="M0,80 Q200,75 400,90 T800,160" 
+                  fill="none" 
+                  stroke="#fbbf24" 
+                  strokeWidth="4" 
+               />
+               {/* Dot at end */}
+               <circle cx="800" cy="160" r="6" fill="#fbbf24" />
+            </svg>
+         </div>
+      </div>
+
+      <div className="mt-8 text-center max-w-2xl mx-auto">
+        <p className="text-lg italic text-slate-300">"{slide.quote}"</p>
+      </div>
+    </div>
+  </SlideLayout>
+);
+
+const ComparisonSlide = ({ slide }) => (
+  <SlideLayout>
+    <Logo />
+    <h2 className="text-4xl font-bold mb-12">{slide.title}</h2>
+    
+    <div className="flex items-stretch gap-8 mb-12 flex-1">
+      {/* Left */}
+      <div className="flex-1 bg-slate-800/50 p-8 rounded-2xl border border-slate-700 flex flex-col">
+         <h3 className="text-slate-400 font-bold uppercase tracking-widest mb-4">{slide.left.title}</h3>
+         <div className="text-5xl font-mono text-slate-300 mb-8">{slide.left.rate}</div>
+         <ul className="space-y-4">
+            {slide.left.features.map((f, i) => (
+               <li key={i} className="text-slate-400 flex items-center gap-3">
+                  <div className="w-1.5 h-1.5 rounded-full bg-slate-500" /> {f}
+               </li>
+            ))}
+         </ul>
+      </div>
+
+      {/* Arrow */}
+      <div className="flex items-center justify-center text-emerald-500">
+         <ArrowRight size={48} />
+      </div>
+
+      {/* Right */}
+      <div className="flex-1 bg-emerald-900/10 p-8 rounded-2xl border-2 border-emerald-500/50 flex flex-col relative overflow-hidden">
+         <div className="absolute top-0 right-0 bg-emerald-500 text-slate-900 text-xs font-bold px-3 py-1 rounded-bl-lg">OPTIMIZED</div>
+         <h3 className="text-emerald-400 font-bold uppercase tracking-widest mb-4">{slide.right.title}</h3>
+         <div className="text-6xl font-mono text-white font-bold mb-8">{slide.right.rate}</div>
+         <ul className="space-y-4">
+            {slide.right.features.map((f, i) => (
+               <li key={i} className="text-white flex items-center gap-3">
+                  <CheckCircle size={16} className="text-emerald-400" /> {f}
+               </li>
+            ))}
+         </ul>
+      </div>
+    </div>
+
+    <div className="bg-slate-800 p-6 rounded-xl border border-emerald-500/30 text-center">
+       <p className="font-mono text-xl text-emerald-400">{slide.calculation}</p>
+    </div>
+  </SlideLayout>
+);
+
+const TimelineSlide = ({ slide }) => (
+  <SlideLayout>
+    <Logo />
+    <div className="flex flex-col h-full">
+      <div className="mb-16">
+        <h2 className="text-4xl font-bold">{slide.title}</h2>
+        <p className="text-xl text-slate-400">{slide.subtitle}</p>
+      </div>
+
+      <div className="flex-1 relative flex items-center">
+         {/* Line */}
+         <div className="absolute left-0 right-0 h-1 bg-slate-700 top-1/2 transform -translate-y-1/2" />
+         
+         <div className="w-full flex justify-between relative z-10 px-12">
+            {slide.events.map((evt, idx) => (
+               <div key={idx} className="flex flex-col items-center">
+                  <div className={`w-6 h-6 rounded-full border-4 mb-4 ${idx === 2 ? 'bg-emerald-500 border-white scale-125' : 'bg-slate-900 border-slate-500'}`} />
+                  <div className="text-2xl font-bold text-white mb-2">{evt.year}</div>
+                  <div className="text-center w-40 text-sm text-slate-400">{evt.label}</div>
+                  {idx === 2 && <div className="mt-2 text-xs font-bold text-emerald-400 uppercase tracking-widest">Definitive</div>}
+               </div>
+            ))}
+         </div>
+      </div>
+
+      <div className="mt-12 text-center">
+         <div className="inline-block border-b-2 border-emerald-500 pb-2">
+            <p className="text-2xl text-white">{slide.implication}</p>
+         </div>
+      </div>
+    </div>
+  </SlideLayout>
+);
+
+const AskSlide = ({ slide }) => (
+  <SlideLayout>
+    <Logo />
+    <div className="flex-1 flex flex-col justify-center max-w-4xl mx-auto w-full">
+      <h2 className="text-5xl font-bold mb-12 text-center">{slide.title}</h2>
+      
+      <div className="bg-slate-800/50 p-10 rounded-2xl border border-slate-700 mb-12">
+         <h3 className="text-slate-400 uppercase tracking-widest text-sm mb-6 border-b border-slate-700 pb-2">Target Partners</h3>
+         <div className="grid grid-cols-1 gap-6">
+            {slide.targets.map((t, i) => (
+               <div key={i} className="flex items-center gap-4 text-xl text-white">
+                  <div className="w-2 h-2 bg-emerald-500 rounded-full" />
+                  {t}
+               </div>
+            ))}
+         </div>
+      </div>
+
+      <div className="text-center">
+         <p className="text-slate-400 text-sm mb-2 uppercase tracking-widest">Pilot Timeline</p>
+         <div className="text-2xl font-mono text-emerald-400">{slide.timeline}</div>
+      </div>
+    </div>
+  </SlideLayout>
+);
+
+const CloseSlide = ({ slide }) => (
+  <SlideLayout className="justify-center items-center text-center">
+    <div className="w-24 h-24 mx-auto bg-emerald-500 rounded-2xl flex items-center justify-center mb-8 shadow-2xl shadow-emerald-500/40">
+      <Globe className="text-slate-900 w-12 h-12" />
+    </div>
+    <h1 className="text-6xl font-bold text-white mb-4">{slide.title}</h1>
+    <p className="text-2xl text-emerald-400 mb-12">{slide.subtitle}</p>
+
+    <div className="flex flex-col gap-2 mb-16">
+       {slide.stats.map((stat, i) => (
+          <p key={i} className="text-slate-300 text-lg">{stat}</p>
+       ))}
+    </div>
+
+    <div className="border-t border-slate-700 pt-8 w-64 mx-auto">
+       <p className="text-white font-mono mb-2">{slide.contact}</p>
+       <p className="text-slate-500 text-sm">{slide.location}</p>
+    </div>
+  </SlideLayout>
+);
+
+// --- Main App ---
+
+export default function EcoAssetPitchDeck() {
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [showNotes, setShowNotes] = useState(false);
+
+  // Navigation Logic
+  const nextSlide = () => {
+    if (currentSlide < SLIDES.length - 1) setCurrentSlide(curr => curr + 1);
+  };
+
+  const prevSlide = () => {
+    if (currentSlide > 0) setCurrentSlide(curr => curr - 1);
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'Space') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [currentSlide]);
+
+  const renderSlide = () => {
+    const slide = SLIDES[currentSlide];
+    switch(slide.type) {
+      case 'title': return <TitleSlide slide={slide} />;
+      case 'problem': return <ProblemSlide slide={slide} />;
+      case 'consequence': return <ConsequenceSlide slide={slide} />;
+      case 'solution': return <SolutionSlide slide={slide} />;
+      case 'diagram': return <DiagramSlide slide={slide} />;
+      case 'grid': return <GridSlide slide={slide} />;
+      case 'poc': return <POCSlide slide={slide} />;
+      case 'chart': return <ChartSlide slide={slide} />;
+      case 'comparison': return <ComparisonSlide slide={slide} />;
+      case 'timeline': return <TimelineSlide slide={slide} />;
+      case 'ask': return <AskSlide slide={slide} />;
+      case 'close': return <CloseSlide slide={slide} />;
+      default: return <TitleSlide slide={slide} />;
+    }
+  };
+
+  return (
+    <div className="w-full h-screen bg-black flex flex-col md:flex-row overflow-hidden font-sans text-slate-50">
+      
+      {/* Main Slide Area */}
+      <div className="flex-1 relative flex flex-col h-full">
+        {renderSlide()}
+
+        {/* Navigation Controls Overlay */}
+        <div className="absolute bottom-6 right-6 flex items-center gap-4 z-50">
+           <span className="text-slate-500 font-mono text-sm">
+              {currentSlide + 1} / {SLIDES.length}
+           </span>
+           <button onClick={prevSlide} disabled={currentSlide === 0} className="p-2 rounded-full bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-white transition-colors">
+              <ArrowLeft size={20} />
+           </button>
+           <button onClick={nextSlide} disabled={currentSlide === SLIDES.length - 1} className="p-2 rounded-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white transition-colors">
+              <ArrowRight size={20} />
+           </button>
+        </div>
+        
+        {/* Toggle Notes */}
+        <div className="absolute bottom-6 left-6 z-50">
+           <button onClick={() => setShowNotes(!showNotes)} className="text-xs text-slate-500 hover:text-white flex items-center gap-2">
+              <Layers size={14} /> {showNotes ? 'Hide' : 'Show'} Speaker Notes
+           </button>
+        </div>
+      </div>
+
+      {/* Speaker Notes Sidebar */}
+      {showNotes && (
+        <div className="w-full md:w-80 bg-slate-950 border-l border-slate-800 p-6 flex flex-col overflow-y-auto">
+          <h3 className="text-emerald-500 uppercase tracking-widest text-xs font-bold mb-4">Speaker Notes</h3>
+          <p className="text-slate-300 leading-relaxed text-sm whitespace-pre-wrap">
+            {SLIDES[currentSlide].notes}
+          </p>
+          <div className="mt-auto pt-8">
+             <div className="text-xs text-slate-600 uppercase tracking-widest mb-2">Next Slide</div>
+             <div className="text-slate-400 text-sm truncate">
+                {currentSlide < SLIDES.length - 1 ? SLIDES[currentSlide + 1].title : "End of Deck"}
+             </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
